@@ -1,5 +1,4 @@
-import React from 'react';
-import { useData } from '../context/DataContext';
+import { useData } from '../context/useData';
 import { motion } from 'framer-motion';
 import { 
   BarChart, 
@@ -33,7 +32,6 @@ export default function Analytics() {
   // Calculations
   const totalTasks = tasks.length;
   const completedTasks = tasks.filter(t => t.status === 'Completed').length;
-  const pendingTasks = tasks.filter(t => t.status !== 'Completed').length;
   
   const completionRate = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
   

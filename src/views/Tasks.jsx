@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { useData } from '../context/DataContext';
+import { useState } from 'react';
+import { useData } from '../context/useData';
 import { 
   Search, 
   SlidersHorizontal, 

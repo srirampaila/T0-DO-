@@ -1,16 +1,12 @@
-import React, { useState } from 'react';
-import { useData } from '../context/DataContext';
-import { useTheme } from '../context/ThemeContext';
+import { useState } from 'react';
+import { useData } from '../context/useData';
+import { useTheme } from '../context/useTheme';
 import { motion } from 'framer-motion';
 import { 
   User, 
   Bell, 
   Palette, 
-  Check, 
-  Mail, 
-  ShieldAlert, 
-  Volume2,
-  Sparkles
+  Check
 } from 'lucide-react';
 
 const AVATAR_PRESETS = [
@@ -153,17 +149,20 @@ export default function Settings() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             {themesList.map((t) => (
-              <div
+              <button
+                type="button"
                 key={t.id}
                 onClick={() => setTheme(t.id)}
-                className={`p-4 rounded-xl border cursor-pointer relative overflow-hidden flex flex-col justify-between transition-all duration-300 bg-gradient-to-br ${t.glow} ${
+                aria-pressed={theme === t.id}
+                aria-label={`Select ${t.label} theme: ${t.desc}`}
+                className={`text-left w-full p-4 rounded-xl border cursor-pointer relative overflow-hidden flex flex-col justify-between transition-all duration-300 bg-gradient-to-br focus:outline-none focus:ring-2 focus:ring-primary/40 ${t.glow} ${
                   theme === t.id 
                     ? 'border-primary shadow-glow-primary scale-[1.01]' 
                     : 'border-theme hover:border-primary/20 hover:bg-element-hover'
                 }`}
               >
                 {/* Header indicators */}
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between w-full">
                   <div className="flex items-center gap-2">
                     <span className={`w-3.5 h-3.5 rounded-full border border-theme ${t.color}`} />
                     <span className="text-xs font-bold text-text-base">{t.label}</span>
@@ -178,7 +177,7 @@ export default function Settings() {
                 <p className="text-[10px] text-text-muted mt-3 font-semibold leading-relaxed">
                   {t.desc}
                 </p>
-              </div>
+              </button>
             ))}
           </div>
         </div>

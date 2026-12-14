@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { useData } from '../context/DataContext';
+import { useState } from 'react';
+import { useData } from '../context/useData';
 import { motion } from 'framer-motion';
 import { 
   ChevronLeft, 
@@ -7,9 +7,7 @@ import {
   Plus, 
   Calendar, 
   Clock, 
-  Layers, 
-  CheckCircle2,
-  AlertCircle
+  Layers
 } from 'lucide-react';
 
 export default function CalendarView({ openNewTaskModal, setTaskToEdit }) {
@@ -71,10 +69,6 @@ export default function CalendarView({ openNewTaskModal, setTaskToEdit }) {
       const dayTasks = getTasksForDate(dateStr);
       const isSelected = selectedDate === dateStr;
       const isToday = today.toISOString().split('T')[0] === dateStr;
-
-      // Select colors for cell dots
-      const completedDots = dayTasks.filter(t => t.status === 'Completed').length;
-      const activeDots = dayTasks.filter(t => t.status !== 'Completed').length;
 
       cells.push(
         <div
@@ -220,10 +214,9 @@ export default function CalendarView({ openNewTaskModal, setTaskToEdit }) {
                       <input
                         type="checkbox"
                         checked={task.status === 'Completed'}
-                        onChange={(e) => {
-                          e.stopPropagation();
-                          toggleTaskCompletion(task.id);
-                        }}
+                        aria-label={`Mark "${task.title}" as ${task.status === 'Completed' ? 'incomplete' : 'completed'}`}
+                        onClick={(e) => e.stopPropagation()}
+                        onChange={() => toggleTaskCompletion(task.id)}
                         className="w-3.5 h-3.5 rounded border-theme text-primary focus:ring-primary cursor-pointer flex-shrink-0"
                       />
                       <span className={`text-[11px] font-bold truncate ${task.status === 'Completed' ? 'line-through text-text-muted opacity-60' : 'text-text-base'}`}>

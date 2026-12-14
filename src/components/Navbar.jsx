@@ -1,6 +1,6 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { useData } from '../context/DataContext';
-import { useTheme } from '../context/ThemeContext';
+import { useState, useRef, useEffect } from 'react';
+import { useData } from '../context/useData';
+import { useTheme } from '../context/useTheme';
 import { 
   Bell, 
   Menu, 
@@ -10,7 +10,6 @@ import {
   Check, 
   Trash2, 
   Sparkles,
-  Calendar,
   AlertCircle,
   Trophy,
   CheckCircle2

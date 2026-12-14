@@ -1,6 +1,5 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-
-const DataContext = createContext();
+import { useState, useEffect } from 'react';
+import { DataContext } from './useData';
 
 const SEED_TASKS = [
   {
@@ -122,7 +121,7 @@ export const DataProvider = ({ children }) => {
     return localStorage.getItem('taskflow_logged_in') === 'true';
   });
 
-  const [notifications, setNotifications] = useState([
+  const [notifications, setNotifications] = useState(() => [
     { id: 'notif-1', title: 'Welcome to TaskFlow Pro!', description: 'Enjoy our modern glassmorphic task workspace.', type: 'info', time: new Date(Date.now() - 1000 * 60 * 10).toISOString(), read: false },
     { id: 'notif-2', title: 'Task Due Soon', description: 'Review NLP Parser System is due tomorrow.', type: 'alert', time: new Date(Date.now() - 1000 * 60 * 2).toISOString(), read: false }
   ]);
@@ -132,7 +131,7 @@ export const DataProvider = ({ children }) => {
     localStorage.setItem('taskflow_tasks', JSON.stringify(tasks));
   }, [tasks]);
 
-  const login = (email, password) => {
+  const login = (email) => {
     // If it's the default demo user, set default user details
     if (email === 'alex.rivera@taskflowpro.io') {
       setUser(DEFAULT_USER);
@@ -165,7 +164,7 @@ export const DataProvider = ({ children }) => {
     return true;
   };
 
-  const signup = (name, email, password) => {
+  const signup = (name, email) => {
     const newUser = {
       name,
       email,
@@ -518,12 +517,4 @@ export const DataProvider = ({ children }) => {
       {children}
     </DataContext.Provider>
   );
-};
-
-export const useData = () => {
-  const context = useContext(DataContext);
-  if (!context) {
-    throw new Error('useData must be used within a DataProvider');
-  }
-  return context;
 };

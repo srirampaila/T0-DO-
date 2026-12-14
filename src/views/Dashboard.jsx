@@ -1,11 +1,10 @@
-import React, { useState } from 'react';
-import { useData } from '../context/DataContext';
+import { useState } from 'react';
+import { useData } from '../context/useData';
 import StatCard from '../components/StatCard';
 import { 
   CheckSquare, 
   Clock, 
   AlertTriangle, 
-  Flame, 
   Sparkles, 
   Wand2, 
   TrendingUp, 
@@ -34,7 +33,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 export default function Dashboard({ openNewTaskModal }) {
   const { 
     tasks, 
-    streak, 
     toggleTaskCompletion, 
     getAISubtaskSuggestions, 
     parseNLPCommand, 

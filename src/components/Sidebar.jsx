@@ -1,7 +1,5 @@
-import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { useData } from '../context/DataContext';
-import { useTheme } from '../context/ThemeContext';
+import { useData } from '../context/useData';
 import { 
   LayoutDashboard, 
   CheckSquare, 
@@ -11,13 +9,11 @@ import {
   Settings, 
   LogOut,
   Flame,
-  X,
-  Sparkles
+  X
 } from 'lucide-react';
 
 export default function Sidebar({ isOpen, toggleSidebar }) {
   const { user, streak, logout } = useData();
-  const { theme } = useTheme();
 
   const navItems = [
     { name: 'Dashboard', path: '/', icon: LayoutDashboard },

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useData } from '../context/DataContext';
+import { useData } from '../context/useData';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Eye, 
@@ -506,15 +506,20 @@ export default function Login() {
                   onClick={handleGoogleLogin}
                   disabled={isLoading}
                   whileTap={{ scale: 0.98 }}
+                  aria-label="Continue with Google (simulated demo sign-in)"
+                  title="Simulated Google sign-in for demo purposes"
                   className="w-full flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xl border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] text-xs font-bold text-[#334155] hover:text-[#0F172A] active:scale-98 transition-all shadow-sm outline-none focus:ring-2 focus:ring-[#6366F1]/10 cursor-pointer"
                 >
-                  <svg className="w-4.5 h-4.5" viewBox="0 0 24 24">
+                  <svg className="w-4.5 h-4.5" aria-hidden="true" viewBox="0 0 24 24">
                     <path
                       fill="#EA4335"
                       d="M12.24 10.285V14.4h6.887c-.648 2.41-2.519 4.2-5.136 4.2A5.645 5.645 0 0 1 8.32 12.96a5.645 5.645 0 0 1 5.671-5.64 5.535 5.535 0 0 1 3.84 1.503l3.078-3.078C18.99 3.896 16.63 2.76 13.99 2.76A10.2 10.2 0 0 0 3.79 12.96a10.2 10.2 0 0 0 10.2 10.2 9.9 9.9 0 0 0 10.02-10.2H12.24z"
                     />
                   </svg>
                   <span>Continue with Google</span>
+                  <span className="text-[10px] font-semibold text-[#64748B] bg-[#F1F5F9] px-1.5 py-0.5 rounded-md border border-[#E2E8F0]">
+                    Simulated Demo
+                  </span>
                 </motion.button>
 
                 {/* Bottom Toggle Text */}
@@ -706,15 +711,20 @@ export default function Login() {
                   onClick={handleGoogleLogin}
                   disabled={isLoading}
                   whileTap={{ scale: 0.98 }}
+                  aria-label="Continue with Google (simulated demo sign-in)"
+                  title="Simulated Google sign-in for demo purposes"
                   className="w-full flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xl border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] text-xs font-bold text-[#334155] hover:text-[#0F172A] active:scale-98 transition-all shadow-sm outline-none focus:ring-2 focus:ring-[#6366F1]/10 cursor-pointer"
                 >
-                  <svg className="w-4.5 h-4.5" viewBox="0 0 24 24">
+                  <svg className="w-4.5 h-4.5" aria-hidden="true" viewBox="0 0 24 24">
                     <path
                       fill="#EA4335"
                       d="M12.24 10.285V14.4h6.887c-.648 2.41-2.519 4.2-5.136 4.2A5.645 5.645 0 0 1 8.32 12.96a5.645 5.645 0 0 1 5.671-5.64 5.535 5.535 0 0 1 3.84 1.503l3.078-3.078C18.99 3.896 16.63 2.76 13.99 2.76A10.2 10.2 0 0 0 3.79 12.96a10.2 10.2 0 0 0 10.2 10.2 9.9 9.9 0 0 0 10.02-10.2H12.24z"
                     />
                   </svg>
                   <span>Continue with Google</span>
+                  <span className="text-[10px] font-semibold text-[#64748B] bg-[#F1F5F9] px-1.5 py-0.5 rounded-md border border-[#E2E8F0]">
+                    Simulated Demo
+                  </span>
                 </motion.button>
 
                 {/* Bottom Toggle Text */}
@@ -733,6 +743,17 @@ export default function Login() {
               </motion.div>
             )}
           </AnimatePresence>
+
+          {/* Interactive Demo Disclosure */}
+          <div
+            role="note"
+            aria-label="Interactive demo notice"
+            className="mt-6 pt-4 border-t border-[#E2E8F0]"
+          >
+            <p className="text-[11px] leading-relaxed text-[#64748B] font-medium">
+              <span className="font-bold text-[#334155]">Interactive Demo</span> — This application uses simulated authentication, including the Google sign-in option. Tasks and preferences are stored locally in your browser. No real account or cloud synchronization is provided.
+            </p>
+          </div>
 
         </motion.div>
       </div>

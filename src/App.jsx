@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { HashRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { ThemeProvider } from './context/ThemeContext';
-import { DataProvider, useData } from './context/DataContext';
+import { DataProvider } from './context/DataContext';
+import { useData } from './context/useData';
 
 // Components
 import Sidebar from './components/Sidebar';
@@ -10,12 +11,13 @@ import TaskModal from './components/TaskModal';
 
 // Views
 import Login from './views/Login';
-import Dashboard from './views/Dashboard';
-import Tasks from './views/Tasks';
-import Kanban from './views/Kanban';
-import CalendarView from './views/CalendarView';
-import Analytics from './views/Analytics';
-import Settings from './views/Settings';
+
+const Dashboard = lazy(() => import('./views/Dashboard'));
+const Tasks = lazy(() => import('./views/Tasks'));
+const Kanban = lazy(() => import('./views/Kanban'));
+const CalendarView = lazy(() => import('./views/CalendarView'));
+const Analytics = lazy(() => import('./views/Analytics'));
+const Settings = lazy(() => import('./views/Settings'));
 
 function AppContent() {
   const { isLoggedIn } = useData();
@@ -83,32 +85,40 @@ function AppContent() {
 
         {/* Page views Router wrap */}
         <main className="flex-1 overflow-y-auto p-4 lg:p-8">
-          <Routes>
-            <Route path="/" element={<Dashboard openNewTaskModal={handleOpenNewTaskModal} />} />
-            <Route path="/tasks" element={
-              <Tasks 
-                openNewTaskModal={() => handleOpenNewTaskModal(null)} 
-                setTaskToEdit={handleOpenEditTaskModal}
-                globalSearch={globalSearch}
-                setGlobalSearch={setGlobalSearch}
-              />
-            } />
-            <Route path="/kanban" element={
-              <Kanban 
-                openNewTaskModal={() => handleOpenNewTaskModal(null)} 
-                setTaskToEdit={handleOpenEditTaskModal}
-              />
-            } />
-            <Route path="/calendar" element={
-              <CalendarView 
-                openNewTaskModal={handleOpenNewTaskModal} 
-                setTaskToEdit={handleOpenEditTaskModal}
-              />
-            } />
-            <Route path="/analytics" element={<Analytics />} />
-            <Route path="/settings" element={<Settings />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
+          <Suspense
+            fallback={
+              <div className="flex items-center justify-center py-20 text-sm font-medium text-text-muted">
+                Loading view...
+              </div>
+            }
+          >
+            <Routes>
+              <Route path="/" element={<Dashboard openNewTaskModal={handleOpenNewTaskModal} />} />
+              <Route path="/tasks" element={
+                <Tasks 
+                  openNewTaskModal={() => handleOpenNewTaskModal(null)} 
+                  setTaskToEdit={handleOpenEditTaskModal}
+                  globalSearch={globalSearch}
+                  setGlobalSearch={setGlobalSearch}
+                />
+              } />
+              <Route path="/kanban" element={
+                <Kanban 
+                  openNewTaskModal={() => handleOpenNewTaskModal(null)} 
+                  setTaskToEdit={handleOpenEditTaskModal}
+                />
+              } />
+              <Route path="/calendar" element={
+                <CalendarView 
+                  openNewTaskModal={handleOpenNewTaskModal} 
+                  setTaskToEdit={handleOpenEditTaskModal}
+                />
+              } />
+              <Route path="/analytics" element={<Analytics />} />
+              <Route path="/settings" element={<Settings />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </Suspense>
         </main>
       </div>
 

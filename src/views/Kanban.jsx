@@ -1,12 +1,11 @@
-import React, { useState } from 'react';
-import { useData } from '../context/DataContext';
+import { useState } from 'react';
+import { useData } from '../context/useData';
 import { motion } from 'framer-motion';
 import { 
   Plus, 
   Trash2, 
   Edit3, 
   Calendar, 
-  Clock, 
   Layers, 
   Circle,
   Play,

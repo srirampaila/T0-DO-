@@ -1,74 +1,49 @@
-import React, { useState, useEffect } from 'react';
+import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useData } from '../context/DataContext';
-import { X, Sparkles, Calendar, Clock, AlertCircle } from 'lucide-react';
+import { useData } from '../context/useData';
+import { X, Sparkles, Calendar, Clock } from 'lucide-react';
 
-export default function TaskModal({ isOpen, onClose, taskToEdit = null }) {
+function TaskModalDialog({ onClose, taskToEdit }) {
   const { addTask, updateTask, parseNLPCommand } = useData();
 
-  const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
-  const [priority, setPriority] = useState('Medium');
-  const [status, setStatus] = useState('Todo');
-  const [category, setCategory] = useState('Design');
-  const [dueDate, setDueDate] = useState('');
-  const [dueTime, setDueTime] = useState('12:00');
-  const [tagsInput, setTagsInput] = useState('');
+  const [title, setTitle] = useState(() => taskToEdit?.title || '');
+  const [description, setDescription] = useState(() => taskToEdit?.description || '');
+  const [priority, setPriority] = useState(() => taskToEdit?.priority || 'Medium');
+  const [status, setStatus] = useState(() => taskToEdit?.status || 'Todo');
+  const [category, setCategory] = useState(() => taskToEdit?.category || 'Design');
+  const [dueDate, setDueDate] = useState(
+    () => taskToEdit?.dueDate || new Date().toISOString().split('T')[0]
+  );
+  const [dueTime, setDueTime] = useState(() => taskToEdit?.dueTime || '12:00');
+  const [tagsInput, setTagsInput] = useState(
+    () => (taskToEdit?.tags ? taskToEdit.tags.join(', ') : '')
+  );
 
-  // NLP extraction preview
-  const [nlpSuggestions, setNlpSuggestions] = useState(null);
-
-  // Initialize form if editing
-  useEffect(() => {
-    if (taskToEdit) {
-      setTitle(taskToEdit.title || '');
-      setDescription(taskToEdit.description || '');
-      setPriority(taskToEdit.priority || 'Medium');
-      setStatus(taskToEdit.status || 'Todo');
-      setCategory(taskToEdit.category || 'Design');
-      setDueDate(taskToEdit.dueDate || '');
-      setDueTime(taskToEdit.dueTime || '12:00');
-      setTagsInput(taskToEdit.tags ? taskToEdit.tags.join(', ') : '');
-      setNlpSuggestions(null);
-    } else {
-      // Clear form for new task
-      setTitle('');
-      setDescription('');
-      setPriority('Medium');
-      setStatus('Todo');
-      setCategory('Design');
-      
-      const today = new Date().toISOString().split('T')[0];
-      setDueDate(today);
-      setDueTime('12:00');
-      setTagsInput('');
-      setNlpSuggestions(null);
-    }
-  }, [taskToEdit, isOpen]);
+  // Track dismissed NLP suggestion title after clicking Apply
+  const [dismissedNlpTitle, setDismissedNlpTitle] = useState(null);
+  const isEditingExistingTask = Boolean(taskToEdit?.id);
 
   // Live NLP Extraction
-  useEffect(() => {
-    if (!taskToEdit && title.trim().length > 5) {
-      const parsed = parseNLPCommand(title);
-      // Only show suggestion card if we extracted a special date or time relative to defaults,
-      // or if it contains words like tomorrow, today, next, at, monday etc.
-      const hasKeywords = /\b(today|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday|next|at)\b/i.test(title);
-      if (hasKeywords) {
-        setNlpSuggestions(parsed);
-      } else {
-        setNlpSuggestions(null);
-      }
-    } else {
-      setNlpSuggestions(null);
+  const nlpSuggestions = useMemo(() => {
+    if (isEditingExistingTask || title.trim().length <= 5) {
+      return null;
     }
-  }, [title, taskToEdit]);
+    if (dismissedNlpTitle !== null && title === dismissedNlpTitle) {
+      return null;
+    }
+    const hasKeywords = /\b(today|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday|next|at)\b/i.test(title);
+    if (!hasKeywords) {
+      return null;
+    }
+    return parseNLPCommand(title);
+  }, [title, isEditingExistingTask, dismissedNlpTitle, parseNLPCommand]);
 
   const applyNlpSuggestion = () => {
     if (nlpSuggestions) {
+      setDismissedNlpTitle(nlpSuggestions.title);
       setTitle(nlpSuggestions.title);
       setDueDate(nlpSuggestions.date);
       setDueTime(nlpSuggestions.time);
-      setNlpSuggestions(null);
     }
   };
 
@@ -92,7 +67,7 @@ export default function TaskModal({ isOpen, onClose, taskToEdit = null }) {
       tags: parsedTags
     };
 
-    if (taskToEdit) {
+    if (isEditingExistingTask) {
       updateTask({ ...taskToEdit, ...taskData });
     } else {
       addTask(taskData);
@@ -101,9 +76,7 @@ export default function TaskModal({ isOpen, onClose, taskToEdit = null }) {
   };
 
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           {/* Overlay background */}
           <motion.div
             initial={{ opacity: 0 }}
@@ -125,7 +98,7 @@ export default function TaskModal({ isOpen, onClose, taskToEdit = null }) {
             <div className="flex items-center justify-between px-6 py-4 border-b border-theme bg-element-bg">
               <h2 className="text-md font-bold text-text-base flex items-center gap-2">
                 <Sparkles size={16} className="text-primary" />
-                {taskToEdit ? 'Edit TaskFlow Task' : 'Create New Task'}
+                {isEditingExistingTask ? 'Edit TaskFlow Task' : 'Create New Task'}
               </h2>
               <button
                 onClick={onClose}
@@ -145,7 +118,10 @@ export default function TaskModal({ isOpen, onClose, taskToEdit = null }) {
                   required
                   placeholder="e.g. Design Pitch Deck tomorrow at 3 PM"
                   value={title}
-                  onChange={(e) => setTitle(e.target.value)}
+                  onChange={(e) => {
+                    setDismissedNlpTitle(null);
+                    setTitle(e.target.value);
+                  }}
                   className="w-full px-4 py-2.5 text-sm rounded-xl bg-element-bg border border-theme text-text-base focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary placeholder-text-muted transition-colors"
                 />
 
@@ -301,12 +277,27 @@ export default function TaskModal({ isOpen, onClose, taskToEdit = null }) {
                   type="submit"
                   className="px-5 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-primary to-secondary hover:opacity-90 active:scale-95 transition-all shadow-glow-primary"
                 >
-                  {taskToEdit ? 'Save Changes' : 'Create Task'}
+                  {isEditingExistingTask ? 'Save Changes' : 'Create Task'}
                 </button>
               </div>
             </form>
           </motion.div>
         </div>
+  );
+}
+
+export default function TaskModal({ isOpen, onClose, taskToEdit = null }) {
+  const modalKey =
+    taskToEdit?.id || (taskToEdit?.dueDate ? `draft-${taskToEdit.dueDate}` : 'new');
+
+  return (
+    <AnimatePresence>
+      {isOpen && (
+        <TaskModalDialog
+          key={modalKey}
+          onClose={onClose}
+          taskToEdit={taskToEdit}
+        />
       )}
     </AnimatePresence>
   );
